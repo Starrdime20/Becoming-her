@@ -1,0 +1,69 @@
+<!doctype html><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#6d1330"><title>Becoming Her 2027</title>
+<meta name="claude:search" content="A personal 2027 planner app in burgundy and blush. Tick daily priorities and habits, track goal progress and follow a net worth target.">
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,wght@0,500;1,500&family=Jost:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#6d1330;--card:#fbeef0;--ink:#3d0a1b;--on:#fbeef0;--rose:#e7aeba;--line:#e9c9d0;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#24060f;--card:#3b0f1d;--ink:#fbeef0;--line:#6a2a3d}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#24060f;--card:#3b0f1d;--ink:#fbeef0;--line:#6a2a3d}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--on);font:16px/1.45 Jost,sans-serif}
+main{max-width:720px;margin:auto;padding:12px 16px 40px}
+h1{font:italic 500 38px/1.1 "Bodoni Moda",serif;margin:8px 0}h2{font:500 21px "Bodoni Moda",serif;margin:0 0 8px}
+section{background:var(--card);color:var(--ink);border-radius:14px;padding:16px;margin-top:14px}
+label{display:flex;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);align-items:center}
+input,select{font:inherit;color:inherit;background:transparent;accent-color:#a3264a}
+input[type=checkbox]{width:20px;height:20px;flex:none}input:not([type=checkbox]),select{border:1px solid var(--line);border-radius:8px;padding:8px;width:100%;min-width:0}
+select{background:var(--card);width:auto}small{opacity:.8}progress{width:100%;accent-color:#a3264a}
+nav{position:sticky;top:env(safe-area-inset-top,0px);display:flex;overflow-x:auto;background:var(--card);z-index:2}
+nav button{flex:none;border:0;background:none;color:var(--ink);font:inherit;padding:14px}nav button[aria-current]{font-weight:500;box-shadow:inset 0 -3px #a3264a}
+body{background:radial-gradient(ellipse 80% 30% at 20% 15%,#a3264a66,transparent),radial-gradient(ellipse 70% 25% at 90% 65%,#d4607d44,transparent),var(--bg)}
+button.a{font:inherit;background:#8d1c3d;color:#fbeef0;border:0;border-radius:8px;padding:8px 14px}
+.row{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.row>*{flex:1 1 130px}.row>button{flex:0 0 auto}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:8px}.cal button{font:inherit;color:inherit;background:none;border:1px solid var(--line);border-radius:8px;padding:8px 0}.cal .on{background:#8d1c3d;color:#fbeef0}.cal .has{font-weight:500;text-decoration:underline}
+p.msg{white-space:pre-wrap}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stats div{border:1px solid #c9a45c;border-radius:14px;padding:14px}.stats b{display:block;font:500 24px "Bodoni Moda",serif;color:#e8cd8e}
+.pins{columns:2;column-gap:8px}figure{margin:0 0 8px;position:relative;break-inside:avoid}figure img{width:100%;display:block;border-radius:14px}figure button{position:absolute;top:6px;right:6px}
+section{border-top:2px solid #c9a45c}
+</style>
+<nav id="nav"></nav><main id="app"></main>
+<script>
+let S={};try{S=JSON.parse(localStorage.getItem('bh'))||{}}catch(e){}
+const save=()=>{try{localStorage.setItem('bh',JSON.stringify(S))}catch(e){}};
+const now=new Date(),day=now.toLocaleDateString('en-CA'),M='January February March April May June July August September October November December'.split(' ');
+const habits=['Prayer / scripture','Movement / workout','Eat regular meals','AI automation practice','Forex study / journal','Micro-learning (HTML/Python/reading)','Read / learn something useful','Personal care','Sleep routine','Weekly reflection'];
+const goals=[['Finance','Clear Fuliza debt','January','Confirm full starting balance and make a payoff plan'],['University','Prepare for January exams','January','Create revision plan around exam timetable'],['Income','Earn first independent income','Q1','Choose one automation service to build and sell'],['AI automation','Build 2–3 portfolio projects','Q1–Q2','Choose a business problem and document the workflow'],['Learning','Start HTML/Python micro-learning','Q1','Choose one beginner course and a small project'],['Attachment','Secure placement and prepare documents','May–September (expected)','Confirm exact university dates and requirements'],['CPA','Confirm registration, papers and costs','After attachment','Check current KASNEB requirements and budget'],['Forex','Written demo trading plan and journal','All year','Track risk and rule-following; demo profits don’t count'],['Fitness','Sustainable home workout and meal routine','All year','Track strength and consistency'],['Faith','Set a simple prayer and scripture routine','All year','Choose a realistic daily time'],['Confidence','Practise speaking weekly','All year','Record a 2-minute explanation'],['Lifestyle','One solo date or new experience','Monthly','Start a low-cost experiences list']];
+const dates=[['January','Exams'],['February–April','University semester'],['May–September','Expected attachment (confirm dates)'],['October–November','University'],['December','Exams and year review']];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+const tick=(k,t,sub)=>`<label><input type="checkbox" data-k="${k}" ${S[k]?'checked':''}><span>${t}${sub?`<br><small>${sub}</small>`:''}</span></label>`;
+const field=(k,t,d,type='number')=>`<label><span style="flex:1">${t}</span><input style="width:55%" type="${type}" data-k="${k}" value="${esc(S[k]??d)}" aria-label="${t}"></label>`;
+let tab='Home',month=now.getFullYear()<2027?0:now.getMonth(),sel=now.getFullYear()<2027?'2027-01-01':day,chat=[],busy=false,ai=null;
+const forms={};
+function list(k,cols,done){forms[k]=cols;return (S[k]||[]).map((r,i)=>`<label>${done?`<input type="checkbox" data-l="${k}" data-i="${i}" ${r.done?'checked':''} aria-label="Done">`:''}<span style="flex:1">${cols.map((c,j)=>r.v[j]?(cols.length>1?`<small>${c}:</small> `:'')+esc(r.v[j]):'').filter(Boolean).join('<br>')}</span><button class="a" data-del="${k}" data-i="${i}" aria-label="Remove">×</button></label>`).join('')+`<div class="row">${cols.map((c,j)=>`<input id="${k}_${j}" placeholder="${c}" aria-label="${c}">`).join('')}<button class="a" data-add="${k}">Add</button></div>`}
+const box=(t,b)=>`<section><h2>${t}</h2>${b}</section>`;
+const months=()=>`<select id="mo" aria-label="Month">${M.map((x,i)=>`<option value="${i}" ${i==month?'selected':''}>${x} 2027</option>`).join('')}</select>`;
+const views={
+Home(){const n=habits.filter((h,i)=>S[day+'h'+i]).length;return `<h1>Becoming her</h1><p>${now.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})}. Build quietly, grow intentionally.</p>
+<div class="stats">${[[n+'/'+habits.length,'habits today'],[goals.filter((g,i)=>S['g'+i]).length+'/'+goals.length,'milestones'],['KSh '+((+S.sav||0)+(+S.ast||0)-(+S.debt||0)).toLocaleString(),'net worth'],[Math.max(0,Math.ceil((new Date(2027,0,1)-now)/864e5)),'days to 2027']].map(x=>`<div><b>${x[0]}</b>${x[1]}</div>`).join('')}</div>
+<section><h2>Vision board</h2><div class="pins">${(S.pics||[]).map((p,i)=>`<figure><img src="${p}" alt="Vision ${i+1}"><button class="a" data-del="pics" data-i="${i}" aria-label="Remove photo">×</button></figure>`).join('')}</div><p>Add a photo <input type="file" id="pic" accept="image/*"></p></section>
+<section><h2>Today’s top three</h2>${[1,2,3].map(i=>`<label><input type="checkbox" data-k="${day}d${i}" ${S[day+'d'+i]?'checked':''} aria-label="Priority ${i} done"><input type="text" data-k="${day}p${i}" value="${esc(S[day+'p'+i]||'')}" placeholder="Priority ${i}"></label>`).join('')}</section>
+<section><h2>Habits, ${n} of ${habits.length}</h2>${habits.map((h,i)=>tick(day+'h'+i,h)).join('')}<p><small>A hard day is fine. Restart tomorrow.</small></p></section>
+<section><h2>Day blocks</h2>${['Wake / prayer / breakfast','University / assignments','AI automation / income','Forex study / journal','Fitness / movement','Micro-learning / reading','Wind-down / reflection'].map((x,i)=>field(day+'b'+i,x,'','text')).join('')}</section>
+<section><h2>Evening check-in</h2>${['What went well?','What needs adjusting?','I’m grateful for','Tomorrow’s first step'].map((x,i)=>field(day+'e'+i,x,'','text')).join('')}</section>`},
+Calendar(){const first=(new Date(2027,month,1).getDay()+6)%7,len=new Date(2027,month+1,0).getDate(),key=d=>`2027-${String(month+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;if(sel.slice(5,7)!=key(1).slice(5,7))sel=key(1);
+return `<h1>Calendar</h1>`+box(months(),`<div class="cal">${[...'MTWTFSS'].map(x=>`<b style="text-align:center">${x}</b>`).join('')}${'<i></i>'.repeat(first)}${Array.from({length:len},(_,i)=>{const k=key(i+1);return `<button data-day="${k}" class="${k==sel?'on':''} ${(S['ev'+k]||[]).length?'has':''}">${i+1}</button>`}).join('')}</div>`)+box('Plans for '+Number(sel.slice(8))+' '+M[month],list('ev'+sel,['Time','Plan'],1))+box('Academic year',dates.map(d=>`<label><span><b>${d[0]}</b><br>${d[1]}</span></label>`).join(''))},
+Goals(){return `<h1>Goals</h1>`+months()+['University & CPA','AI automation','Forex education','Wealth & savings','Fitness & nutrition','Faith','Coding & learning','Confidence','Relationships & experiences'].map((p,i)=>box(p,list(`mg${month}_${i}`,['Goal'],1))).join('')+box(`Year milestones, ${goals.filter((g,i)=>S['g'+i]).length} of ${goals.length}`,goals.map((g,i)=>tick('g'+i,`<b>${g[0]}:</b> ${g[1]}`,`${g[2]}. Next: ${g[3]}`)).join(''))},
+Week(){return `<h1>Weekly plan</h1>`+['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'].map((d,i)=>box(d,['Lectures / commitments','Top priority','AI automation','Forex learning','Micro-learning','Fitness','Personal / faith / fun'].map((x,j)=>field(`w${i}_${j}`,x,'','text')).join(''))).join('')},
+Notes(){return `<h1>Notes</h1>`+box('Keep a thought',list('notes',['Title','Note']))},
+Trackers(){return `<h1>Trackers</h1>`+box('Automation projects',list('auto',['Project','Problem solved','Tools','Stage','Evidence link','Client / niche','Next action']))+box('Forex journal',list('fx',['Date','Demo or live','Pair','Setup','Entry','Stop loss','Take profit','Risk %','Result','Followed plan?','Lesson','Screenshot']))+box('Learning lab',list('learn',['Date','Skill','Micro or deep','Minutes','What I learned','Output','Next step']))},
+Review(){return `<h1>Monthly review</h1>`+months()+['Income earned','Savings and debt','AI automation','Forex','University','Fitness','Faith','What worked','What didn’t','Next month’s adjustment'].map((x,i)=>box(x,field(`r${month}_${i}`,'Notes','','text'))).join('')},
+Money(){const v=(k,d=0)=>+(S[k]??d)||0,net=v('sav')+v('ast')-v('debt',0),m='m'+month;return `<h1>Money</h1><section><h2>Net worth: KSh ${net.toLocaleString()}</h2><progress max="1000000" value="${Math.max(net,0)}" aria-label="Progress to target"></progress><small>${(Math.max(net,0)/10000).toFixed(1)}% of KSh 1,000,000</small>${field('sav','Savings',0)}${field('ast','Other assets',0)}${field('debt','Debt',0)}</section>
+<section><h2>Monthly log</h2><select id="mo" aria-label="Month">${M.map((x,i)=>`<option value="${i}" ${i==month?'selected':''}>${x} 2027</option>`).join('')}</select>${field(m+'in','Income',0)}${field(m+'ex','Expenses',0)}${field(m+'sv','Saved',0)}${field(m+'n','Note','','text')}</section>`}};
+function draw(){app.innerHTML=views[tab]();nav.innerHTML=Object.keys(views).map(t=>`<button ${t==tab?'aria-current="page"':''}>${t}</button>`).join('')}
+nav.onclick=e=>{if(e.target.tagName=='BUTTON'){tab=e.target.textContent;draw();scrollTo(0,0)}};
+app.onclick=e=>{const d=e.target.dataset;if(d.day)sel=d.day;else if(d.add){const v=forms[d.add].map((c,j)=>document.getElementById(d.add+'_'+j).value.trim());if(!v.some(Boolean))return;(S[d.add]=S[d.add]||[]).push({v})}else if(d.del)S[d.del].splice(d.i,1);else return;save();draw()};
+app.onchange=e=>{const t=e.target,d=t.dataset;if(t.id=='mo'){month=+t.value;draw()}else if(d.l){S[d.l][d.i].done=t.checked;save()}else if(d.k){S[d.k]=t.type=='checkbox'?t.checked:t.value;save();if(t.type=='checkbox')draw()}};
+draw();
+app.addEventListener('change',e=>{if(e.target.id!='pic'||!e.target.files[0])return;const im=new Image;im.onload=()=>{const c=document.createElement('canvas'),r=Math.min(1,600/im.width);c.width=im.width*r;c.height=im.height*r;c.getContext('2d').drawImage(im,0,0,c.width,c.height);(S.pics=S.pics||[]).push(c.toDataURL('image/jpeg',.7));try{localStorage.setItem('bh',JSON.stringify(S))}catch(x){S.pics.pop();alert('Storage is full. Remove a photo first.')}draw()};im.src=URL.createObjectURL(e.target.files[0])});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+</script>
